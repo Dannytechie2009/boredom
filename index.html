@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Click Streaks — Naija Stickers Edition (Subscriptions)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: #0f172a;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+      --accent: #10b981; /* emerald */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; background: radial-gradient(1200px 800px at 10% -10%, #112 0%, #0b1220 40%, #050914 100%); color:var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; overflow:hidden}
+    .app{height:100%; display:grid; grid-template-rows:auto 1fr auto}
+    header{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:linear-gradient(180deg, #0d1220 0%, #0b1220 100%); border-bottom:1px solid #1f2937}
+    header h1{margin:0; font-weight:800; font-size:16px}
+    header .right{display:flex; gap:8px; align-items:center}
+
+    .container{display:grid; grid-template-columns:320px 1fr; gap:12px; height:100%; padding:12px}
+    .card{background: linear-gradient(180deg,#0f172a 0%,#0d1426 100%); border:1px solid #1f2937; border-radius:16px}
+    .section{padding:14px}
+
+    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+    .pill{padding:10px; border-radius:12px; background:#0b1020; border:1px solid #1f2937}
+    .btn{cursor:pointer; background:#10192d; color:var(--text); border:1px solid #22314d; border-radius:12px; padding:10px 14px; font-weight:600}
+    .btn.primary{background:linear-gradient(90deg,#059669,#10b981); border-color:transparent}
+    .btn.ghost{background:transparent}
+
+    .big-btn{width:240px;height:240px;border-radius:999px;display:grid;place-items:center;cursor:pointer;margin:auto;border:2px solid #22314d;background:radial-gradient(circle at 30% 30%, rgba(34,197,94,.25), rgba(34,197,94,.05) 40%)}
+    .ripple{position:absolute;width:120px;height:120px;border-radius:999px;transform:scale(0);pointer-events:none;animation:rip .6s ease-out forwards}
+    @keyframes rip{to{transform:scale(3);opacity:0}}
+
+    .rewards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .sticker{aspect-ratio:1/1;border-radius:12px;background:#0b1020;border:1px solid #1f2937;display:grid;place-items:center;position:relative}
+    .sticker img{max-width:100%;max-height:100%}
+
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:50}
+    .modal.show{display:grid}
+    .sheet{width:min(620px,94vw);background:#0f172a;border:1px solid #1f2937;border-radius:12px;padding:16px}
+
+    footer{padding:10px 16px;display:flex;justify-content:space-between;border-top:1px solid #1f2937}
+    @media (max-width:920px){.container{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🔥 Click Streaks — Naija Stickers (Subscribe)</h1>
+      <div class="right">
+        <button id="btnBlast" class="btn small">30s Blast Mode</button>
+        <button id="btnImport" class="btn small">Import Stickers</button>
+        <button id="btnPremium" class="btn primary small">Get Premium</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="card section">
+        <h2>Today</h2>
+        <div class="stats">
+          <div class="pill"><div class="k" id="kClicks">0</div><div class="v">Clicks</div></div>
+          <div class="pill"><div class="k" id="kGoal">0%</div><div class="v">Daily Goal</div></div>
+          <div class="pill"><div class="k" id="kStreak">0🔥</div><div class="v">Day Streak</div></div>
+        </div>
+        <div style="margin-top:10px; height:10px; background:#061017;border-radius:999px;border:1px solid #1f2937; overflow:hidden"><div id="bar" style="width:0%;height:100%;background:linear-gradient(90deg,#34d399,#22c55e)"></div></div>
+      </div>
+
+      <div class="card section" style="display:grid;place-items:center">
+        <div style="width:100%;max-width:520px">
+          <div class="big-btn" id="bigBtn"><span id="bigNum" style="font-size:44px;font-weight:800">0</span></div>
+          <div style="text-align:center;margin-top:8px;color:#94a3b8">Click to progress — unlock Naija stickers and download them!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section" style="margin:12px">
+      <h2>Rewards</h2>
+      <div id="rewards" class="rewards"></div>
+    </div>
+
+    <footer>
+      <div>Made for you • Auto-save</div>
+      <div style="display:flex;gap:8px">
+        <button id="btnReset" class="btn ghost">Reset</button>
+        <button id="btnExport" class="btn ghost">Export Save</button>
+        <button id="btnImportSave" class="btn ghost">Import Save</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Payments: Paystack and Flutterwave scripts -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="https://checkout.flutterwave.com/v3.js"></script>
+
+  <script>
+    // --- Utilities ---
+    const $ = (s)=> document.querySelector(s);
+    const clamp = (v,a,b)=> Math.max(a, Math.min(b, v));
+    function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+    function load(k,d){ try{return JSON.parse(localStorage.getItem(k))||d}catch{return d} }
+
+    // --- Simple stickers (SVG data URIs) ---
+    const SVG = {
+      flag: 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'><rect width='1' height='2' x='0' fill='%23009644'/><rect width='1' height='2' x='1' fill='%23ffffff'/><rect width='1' height='2' x='2' fill='%23009644'/></svg>"),
+      jollof: 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' rx='24' fill='%2323182c'/><ellipse cx='100' cy='110' rx='70' ry='40' fill='%23b45309'/><ellipse cx='100' cy='105' rx='64' ry='32' fill='%23f97316'/><text x='100' y='170' text-anchor='middle' font-family='Inter' font-weight='800' font-size='18' fill='white'>JOLLOF!</text></svg>"),
+      vibes: 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' rx='24' fill='%230f766e'/><text x='100' y='180' text-anchor='middle' font-family='Inter' font-weight='800' font-size='18' fill='white'>AFROBEAT</text></svg>"),
+      sapa: 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' rx='24' fill='%2315243c'/><text x='100' y='110' text-anchor='middle' font-family='Inter' font-weight='800' font-size='64' fill='%23f43f5e'>₦</text></svg>"),
+    };
+
+    const FREE_PACK = [SVG.flag, SVG.jollof, SVG.vibes];
+    const PREMIUM_PACK = [SVG.sapa, SVG.flag, SVG.vibes];
+
+    const TASKS = [
+      {id:'t100',goal:100,title:'Century',tier:'free',rewardIdx:0},
+      {id:'t300',goal:300,title:'Triple Hundred',tier:'free',rewardIdx:1},
+      {id:'t500',goal:500,title:'Five Hundred',tier:'free',rewardIdx:2},
+      {id:'t800p',goal:800,title:'Grind King',tier:'premium',rewardIdx:0},
+      {id:'t1200p',goal:1200,title:'Warri Spirit',tier:'premium',rewardIdx:1},
+      {id:'t2000p',goal:2000,title:'No Gree',tier:'premium',rewardIdx:2}
+    ];
+
+    // --- State ---
+    const state = load('cs:state',{ premium:false, day:(new Date()).toISOString().slice(0,10), clicksToday:0, streak:0, unlocked:{}, custom:[], gradientHue:150, premiumInfo:null });
+
+    function ensureDay(){ const tk = (new Date()).toISOString().slice(0,10); if(state.day!==tk){ state.day=tk; state.clicksToday=0; state.unlocked={}; save('cs:state', state); render(); }}
+    setInterval(ensureDay, 60*1000);
+
+    // --- Render ---
+    function render(){
+      $('#bigNum').textContent = state.clicksToday;
+      $('#kClicks') && ($('#kClicks').textContent = state.clicksToday);
+      $('#kStreak') && ($('#kStreak').textContent = (state.streak||0)+'🔥');
+      $('#kGoal') && ($('#kGoal').textContent = Math.round(clamp(state.clicksToday/500,0,1)*100)+'%');
+      $('#bar').style.width = Math.round(clamp(state.clicksToday/500,0,1)*100) + '%';
+
+      // rewards grid
+      const rewards = $('#rewards'); rewards.innerHTML = '';
+      function add(img, id, tier){
+        const unlocked = !!state.unlocked[id];
+        const c = document.createElement('div'); c.className='sticker'; c.title = unlocked? 'Unlocked' : (tier==='premium' && !state.premium ? 'Premium — subscribe' : 'Locked');
+        const imgEl = document.createElement('img'); imgEl.src = img; c.appendChild(imgEl);
+        if(unlocked){ const a=document.createElement('a'); a.href=img; a.download=id+'.png'; a.className='btn small'; a.textContent='Download'; a.style.position='absolute'; a.style.right='8px'; a.style.bottom='8px'; c.appendChild(a);} else { if(tier==='premium'){ const lock = document.createElement('div'); lock.textContent='🔒'; lock.style.position='absolute'; lock.style.right='8px'; lock.style.bottom='8px'; c.appendChild(lock);} }
+        rewards.appendChild(c);
+      }
+
+      add(FREE_PACK[0],'t100','free'); add(FREE_PACK[1],'t300','free'); add(FREE_PACK[2],'t500','free');
+      add(PREMIUM_PACK[0],'t800p','premium'); add(PREMIUM_PACK[1],'t1200p','premium'); add(PREMIUM_PACK[2],'t2000p','premium');
+      state.custom.forEach((s,i)=>{ const id='custom'+i; const c=document.createElement('div'); c.className='sticker'; const img=document.createElement('img'); img.src=s; c.appendChild(img); const a=document.createElement('a'); a.href=s; a.download='custom_'+(i+1)+'.png'; a.className='btn small'; a.textContent='Download'; a.style.position='absolute'; a.style.right='8px'; a.style.bottom='8px'; c.appendChild(a); rewards.appendChild(c); });
+    }
+
+    // --- Interaction ---
+    function spawnRipple(x,y){ const r = document.createElement('div'); r.className='ripple'; r.style.left=(x-60)+'px'; r.style.top=(y-60)+'px'; r.style.background = `radial-gradient(circle at center, hsla(${state.gradientHue},80%,50%,.6), rgba(0,0,0,0))`; document.body.appendChild(r); setTimeout(()=>r.remove(),650); }
+
+    function clickAt(x,y){ state.clicksToday++; save('cs:state', state); spawnRipple(x,y); if(state.premium){ state.gradientHue = (state.gradientHue+7)%360; } render(); checkTasks(); }
+
+    function checkTasks(){ let unlocked=false; TASKS.forEach(t=>{ if(state.clicksToday>=t.goal && !state.unlocked[t.id]){ if(t.tier==='premium' && !state.premium) return; state.unlocked[t.id]=true; unlocked=true; showRewardPopup(t); save('cs:state', state); } }); if(unlocked){ confetti(); render(); } }
+
+    function showRewardPopup(task){ const pack = task.tier==='premium'?PREMIUM_PACK:FREE_PACK; const src = pack[task.rewardIdx]||pack[0]; const m = document.createElement('div'); m.className='modal show'; m.innerHTML = `<div class='sheet'><h2>🎉 ${task.title} unlocked</h2><div style='display:grid;place-items:center;margin-top:10px'><img src='${src}' style='width:200px;border-radius:12px;background:#0b1020;padding:8px'><div style='margin-top:10px;display:flex;gap:8px'><a href='${src}' download='${task.title.replace(/\s+/g,"_")}.png' class='btn primary'>Download</a><button id='closeReward' class='btn ghost'>Close</button></div></div></div>`; document.body.appendChild(m); m.addEventListener('click',e=>{ if(e.target===m) m.remove(); }); m.querySelector('#closeReward').addEventListener('click',()=>m.remove()); }
+
+    function confetti(){ for(let i=0;i<28;i++){ const d=document.createElement('div'); d.className='confetti'; d.style.left=(Math.random()*100)+'vw'; d.style.background=`hsl(${Math.random()*360},90%,60%)`; document.body.appendChild(d); setTimeout(()=>d.remove(),1600);} }
+
+    // --- Blast mode ---
+    function startBlast(){ let t=30; let count=0; const modal=document.createElement('div'); modal.className='modal show'; modal.innerHTML=`<div class='sheet'><h2>⚡ 30s Blast</h2><div id='bTimer' style='margin-top:8px'>Time: ${t}s</div><div id='bCount' style='margin-top:8px'>Clicks: 0</div><div style='display:grid;place-items:center;margin-top:8px'><button id='bBtn' class='btn primary'>SPAM</button></div><div style='display:flex;justify-content:flex-end;margin-top:10px'><button id='bQuit' class='btn ghost'>Quit</button></div></div>`; document.body.appendChild(modal); const timer=setInterval(()=>{ t--; if(t<=0){ clearInterval(timer); modal.querySelector('#bBtn').disabled=true; confetti(); save('cs:state', state); } modal.querySelector('#bTimer').textContent='Time: '+t+'s'; },1000); modal.querySelector('#bBtn').addEventListener('click', ()=>{ count++; modal.querySelector('#bCount').textContent='Clicks: '+count; clickAt(window.innerWidth/2, window.innerHeight/2);}); modal.querySelector('#bQuit').addEventListener('click', ()=>{ clearInterval(timer); modal.remove(); }); }
+
+    // --- Import/Export ---
+    function exportSave(){ const data='data:application/json,'+encodeURIComponent(JSON.stringify(state)); const a=document.createElement('a'); a.href=data; a.download='clickstreaks_save.json'; a.click(); }
+    function importSave(){ const i=document.createElement('input'); i.type='file'; i.accept='.json'; i.onchange=()=>{ const f=i.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const obj=JSON.parse(r.result); Object.assign(state,obj); save('cs:state',state); render(); alert('Imported'); }catch(e){ alert('Bad file'); } }; r.readAsText(f); }; i.click(); }
+    function importStickers(){ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.multiple=true; i.onchange=()=>{ const files=Array.from(i.files||[]).slice(0,12); let done=0; files.forEach(f=>{ const r=new FileReader(); r.onload=()=>{ state.custom.push(r.result); done++; if(done===files.length){ save('cs:state',state); render(); alert('Imported '+done); } }; r.readAsDataURL(f); }); }; i.click(); }
+
+    // --- Payments & Subscriptions ---
+    // Important: DO NOT paste card numbers here. For integration we need your public keys & plan IDs only.
+    // For production verify payments server-side with Paystack/Flutterwave verify endpoints.
+
+    function openPremiumModal(){ const modal=document.createElement('div'); modal.className='modal show'; modal.innerHTML=`<div class='sheet'><h2>Get Premium</h2><p style='color:#94a3b8'>Choose method and plan. Use test public keys while testing.</p><div style='display:flex;gap:8px;margin-top:8px'><label><input type='radio' name='ptype' value='one' checked/> One-time</label><label><input type='radio' name='ptype' value='sub'/> Subscribe (recurring)</label></div><div style='display:flex;gap:8px;margin-top:8px'><select id='gw' style='flex:1;padding:8px;background:#0b1220;border:1px solid #1f2937'><option value='paystack'>Paystack</option><option value='flutterwave'>Flutterwave</option></select><input id='payEmail' placeholder='email for receipt' style='flex:1;padding:8px;background:#0b1220;border:1px solid #1f2937'></div><div id='pmOpts' style='margin-top:8px'><div id='optOne'>Amount (NGN): <input id='optAmount' type='number' value='2000' style='width:120px'></div><div id='optSub' style='display:none;margin-top:8px'>Paystack Plan ID: <input id='optPlan' placeholder='PLN_xxx' style='width:220px'></div></div><div style='display:flex;justify-content:flex-end;gap:8px;margin-top:12px'><button id='pmCancel' class='btn ghost'>Cancel</button><button id='pmGo' class='btn primary'>Pay</button></div><div style='font-size:12px;color:#94a3b8;margin-top:8px'>Tip: For subscriptions use Paystack Plan ID. I only need your public API keys / plan IDs — not your card numbers.</div></div>`; document.body.appendChild(modal);
+      modal.querySelector('#pmCancel').addEventListener('click', ()=> modal.remove());
+      modal.querySelector('#pmGo').addEventListener('click', ()=>{
+        const gw = modal.querySelector('#gw').value; const email = modal.querySelector('#payEmail').value.trim(); if(!email){ alert('Enter email'); return; }
+        const type = modal.querySelector('[name=ptype]:checked').value; const amount = Number(modal.querySelector('#optAmount').value||2000); const plan = (modal.querySelector('#optPlan').value||'').trim(); modal.remove();
+        if(gw==='paystack'){
+          if(type==='sub'){ if(!plan){ alert('Provide Paystack Plan ID'); return; } payWithPaystack({email, planId:plan}); }
+          else payWithPaystack({email, amount});
+        } else {
+          if(type==='sub'){ alert('Flutterwave recurring requires server-side setup. Use Paystack plan for frontend demo.'); return; }
+          payWithFlutterwave({email, amount});
+        }
+      });
+      const radios = modal.querySelectorAll('[name=ptype]'); radios.forEach(r=> r.addEventListener('change', ()=>{ const v = modal.querySelector('[name=ptype]:checked').value; modal.querySelector('#optOne').style.display = v==='one'?'block':'none'; modal.querySelector('#optSub').style.display = v==='sub'?'block':'none'; }));
+    }
+
+    function payWithPaystack({email, amount, planId}){
+      if(!window.PaystackPop){ alert('Paystack script not loaded'); return; }
+      const PAYSTACK_KEY = 'pk_test_yourpublickeyhere'; // <- replace with your public key
+      const handler = PaystackPop.setup({ key:PAYSTACK_KEY, email, plan: planId||undefined, amount: planId? undefined: Math.round((amount||2000)*100), currency:'NGN', callback:function(resp){ // production: VERIFY server-side
+          state.premium = true; state.premiumInfo = {gateway:'paystack', reference: resp.reference, plan: planId||null, email, ts:new Date().toISOString()}; save('cs:state', state); render(); confetti(); alert('Payment success (demo). Ref: '+resp.reference); }, onClose:function(){ alert('Payment closed'); } }); handler.openIframe(); }
+
+    function payWithFlutterwave({email, amount}){
+      if(!window.FlutterwaveCheckout){ alert('Flutterwave script not loaded'); return; }
+      const FLW_PUBLIC = 'FLWPUBK_TEST-yourpublickey'; // <- replace with your Flutterwave public key
+      const txRef = 'cs_tx_'+Date.now();
+      FlutterwaveCheckout({ public_key:FLW_PUBLIC, tx_ref:txRef, amount, currency:'NGN', payment_options:'card,ussd,banktransfer', customer:{email}, callback:function(data){ state.premium = true; state.premiumInfo = {gateway:'flutterwave', txRef, data, email, ts:new Date().toISOString()}; save('cs:state', state); render(); confetti(); alert('Payment success (demo)'); }, onclose:function(){ alert('Payment closed'); } });
+    }
+
+    // --- Wire up UI ---
+    function init(){
+      render(); ensureDay();
+      $('#bigBtn').addEventListener('click', (e)=>{ const r=e.target.getBoundingClientRect?e.target.getBoundingClientRect():{left:window.innerWidth/2,top:window.innerHeight/2,width:0,height:0}; const x=r.left+r.width/2, y=r.top+r.height/2; clickAt(x,y); });
+      document.getElementById('playfield')?.addEventListener('click', (e)=>{ if(e.target.id!=='bigBtn') clickAt(e.clientX,e.clientY); });
+      $('#btnBlast').addEventListener('click', startBlast); $('#btnImport').addEventListener('click', importStickers); $('#btnReset').addEventListener('click', ()=>{ if(confirm('Reset?')){ localStorage.removeItem('cs:state'); location.reload(); }});
+      $('#btnExport').addEventListener('click', exportSave); $('#btnImportSave').addEventListener('click', importSave);
+      $('#btnPremium').addEventListener('click', openPremiumModal);
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
